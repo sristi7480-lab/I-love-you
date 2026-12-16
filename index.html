@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I Love You ❤️</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+      background-size: 400% 400%;
+      animation: bgShift 12s ease infinite;
+    }
+
+    @keyframes bgShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .center {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .center h1 {
+      font-size: clamp(3rem, 12vw, 8rem);
+      color: #fff;
+      text-shadow: 0 0 20px #ff4d6d, 0 0 40px #ff4d6d, 0 4px 10px rgba(0,0,0,0.25);
+      animation: heartbeat 1.4s ease-in-out infinite;
+      font-family: "Brush Script MT", "Segoe Script", cursive;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15%      { transform: scale(1.12); }
+      30%      { transform: scale(1); }
+      45%      { transform: scale(1.08); }
+    }
+
+    .center p {
+      margin-top: 12px;
+      color: #fff;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      letter-spacing: 1px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .counter {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 20;
+      background: rgba(255,255,255,0.35);
+      backdrop-filter: blur(6px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      pointer-events: none;
+    }
+
+    .float-heart {
+      position: fixed;
+      bottom: -60px;
+      z-index: 1;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.9; }
+      100% { transform: translateY(-115vh) translateX(var(--drift)) rotate(var(--spin)); opacity: 0; }
+    }
+
+    .burst, .trail {
+      position: fixed;
+      z-index: 15;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="counter">💋 Kisses: <span id="count">0</span></div>
+
+  <div class="center">
+    <h1>I Love You</h1>
+    <p id="subtext">Click anywhere ❤️</p>
+  </div>
+
+  <script>
+    const HEARTS = ["❤️", "💖", "💕", "💗", "💘", "💓"];
+    const MESSAGES = [
+      "Click anywhere ❤️",
+      "You make my world brighter ✨",
+      "Forever and always 💞",
+      "You are my favourite person 🥰",
+      "Every moment with you is special 💫"
+    ];
+
+    const countEl = document.getElementById("count");
+    const subtext = document.getElementById("subtext");
+    let kisses = 0;
+    let msgIndex = 0;
+
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    // Background floating hearts
+    function spawnFloatingHeart() {
+      const el = document.createElement("div");
+      el.className = "float-heart";
+      el.textContent = pick(HEARTS);
+      el.style.left = rand(0, 100) + "vw";
+      el.style.fontSize = rand(18, 52) + "px";
+      el.style.animationDuration = rand(6, 14) + "s";
+      el.style.setProperty("--drift", rand(-120, 120) + "px");
+      el.style.setProperty("--spin", rand(-60, 60) + "deg");
+      document.body.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+    }
+
+    setInterval(spawnFloatingHeart, 250);
+    for (let i = 0; i < 25; i++) setTimeout(spawnFloatingHeart, i * 120);
+
+    // Click: hearts pop out, then turn into kisses
+    function burstAt(x, y) {
+      const total = 14;
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement("div");
+        el.className = "burst";
+        el.textContent = pick(HEARTS);
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.fontSize = rand(20, 40) + "px";
+        document.body.appendChild(el);
+
+        const angle = (Math.PI * 2 * i) / total + rand(-0.2, 0.2);
+        const dist = rand(80, 170);
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+
+        const pop = el.animate(
+          [
+            { transform: "translate(-50%, -50%) scale(0.2)", opacity: 1 },
+            { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.4)`, opacity: 1 }
+          ],
+          { duration: 600, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }
+        );
+
+        pop.onfinish = () => {
+          el.textContent = "💋";
+          kisses++;
+          countEl.textContent = kisses;
+
+          const rise = el.animate(
+            [
+              { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.4) rotate(0deg)`, opacity: 1 },
+              { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy - 120}px)) scale(0.8) rotate(${rand(-40, 40)}deg)`, opacity: 0 }
+            ],
+            { duration: 1300, easing: "ease-out", fill: "forwards" }
+          );
+          rise.onfinish = () => el.remove();
+        };
+      }
+
+      msgIndex = (msgIndex + 1) % MESSAGES.length;
+      subtext.textContent = MESSAGES[msgIndex];
+    }
+
+    document.addEventListener("pointerdown", (e) => burstAt(e.clientX, e.clientY));
+
+    // Sparkle trail that follows the cursor or finger
+    let lastTrail = 0;
+    document.addEventListener("pointermove", (e) => {
+      const now = Date.now();
+      if (now - lastTrail < 60) return;
+      lastTrail = now;
+
+      const el = document.createElement("div");
+      el.className = "trail";
+      el.textContent = pick(["✨", "💗", "💖"]);
+      el.style.left = e.clientX + "px";
+      el.style.top = e.clientY + "px";
+      el.style.fontSize = rand(12, 22) + "px";
+      document.body.appendChild(el);
+
+      const a = el.animate(
+        [
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 0.9 },
+          { transform: `translate(-50%, calc(-50% + 40px)) scale(0.2)`, opacity: 0 }
+        ],
+        { duration: 800, easing: "ease-out", fill: "forwards" }
+      );
+      a.onfinish = () => el.remove();
+    });
+  </script>
+</body>
+</html>
